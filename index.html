@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bouncing Balls Playground</title>
+  <meta name="description" content="An interactive premium canvas physics simulation featuring elastic collisions, gravity, mouse interaction, trails, and glassmorphic controls.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts for modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <!-- Interactive Fullscreen Canvas -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Floating Glassmorphic Control Panel -->
+  <div class="control-panel" id="control-panel">
+    <div class="panel-header">
+      <div class="header-title">
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="url(#header-grad)" stroke-width="2" />
+          <circle cx="12" cy="12" r="4" fill="url(#header-grad)" />
+          <defs>
+            <linearGradient id="header-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#3b82f6" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>BouncePlay</h1>
+      </div>
+      <p class="header-subtitle">Interactive Physics Sandbox</p>
+    </div>
+
+    <div class="panel-stats">
+      <div class="stat-badge">
+        <span class="stat-label">Balls</span>
+        <span id="ball-count" class="stat-value">0</span>
+      </div>
+      <div class="stat-badge">
+        <span class="stat-label">FPS</span>
+        <span id="fps-count" class="stat-value">0</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3 class="section-title">Actions</h3>
+      <div class="btn-grid">
+        <button id="btn-add" class="btn btn-primary" title="Add a random ball">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Ball
+        </button>
+        <button id="btn-remove" class="btn btn-secondary" title="Remove a ball">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Remove Ball
+        </button>
+        <button id="btn-random-colors" class="btn btn-secondary btn-full" title="Randomize colors of all balls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path><path d="M12 2v20"></path><path d="M17 5H7"></path><path d="M19 9H5"></path><path d="M20 14H4"></path><path d="M19 19H5"></path></svg>
+          Randomize Colors
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3 class="section-title">Settings</h3>
+      
+      <!-- Gravity Toggle -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span class="setting-name">Gravity</span>
+          <span class="setting-desc">Simulate downward acceleration</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-gravity">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <!-- Trails Toggle -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span class="setting-name">Glowing Trails</span>
+          <span class="setting-desc">Retain moving light traces</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-trails" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <!-- Theme Switch -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span class="setting-name">Dark Mode</span>
+          <span class="setting-desc">Switch workspace palette</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-theme" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="setting-item speed-control">
+        <div class="speed-label-row">
+          <span class="setting-name">Simulation Speed</span>
+          <span id="speed-val" class="speed-value">1.0x</span>
+        </div>
+        <input type="range" id="slider-speed" class="slider" min="0.1" max="3.0" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-pause" class="btn btn-action" title="Pause simulation">
+        <span class="btn-action-content">
+          <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          <svg id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon hidden"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span id="txt-pause">Pause Simulation</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mouse-instructions" id="instructions">
+    Move mouse/touch to repel balls • Double-click canvas to spawn a ball
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
